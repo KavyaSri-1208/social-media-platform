@@ -1,0 +1,49 @@
+services:
+  devopsdb:
+    build:
+      context: ./Docker-db
+      dockerfile: Dockerfile
+    image: social-media-db:1.0
+    environment:
+      MYSQL_DATABASE: socialdb
+      MYSQL_USER: socialapp
+      MYSQL_PASSWORD: ${DB_PASSWORD:-social-local-demo}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-local-demo}
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - mynetwork
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD -D $$MYSQL_DATABASE -e 'SELECT 1 FROM users LIMIT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  application:
+    build:
+      context: .
+      dockerfile: Docker-app/multistage/Dockerfile
+    image: social-media-app:1.0
+    ports:
+      - "1111:8080"
+    environment:
+      DB_HOST: devopsdb
+      DB_PORT: "3306"
+      DB_NAME: socialdb
+      DB_USER: socialapp
+      DB_PASSWORD: ${DB_PASSWORD:-social-local-demo}
+    depends_on:
+      devopsdb:
+        condition: service_healthy
+    networks:
+      - mynetwork
+    restart: unless-stopped
+
+networks:
+  mynetwork:
+    driver: bridge
+
+volumes:
+  dbdata:
