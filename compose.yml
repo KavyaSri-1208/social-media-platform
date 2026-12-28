@@ -35,8 +35,7 @@ services:
       DB_USER: socialapp
       DB_PASSWORD: ${DB_PASSWORD:-social-local-demo}
     depends_on:
-      devopsdb:
-        condition: service_healthy
+      - devopsdb
     networks:
       - mynetwork
     restart: unless-stopped
