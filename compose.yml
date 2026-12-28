@@ -3,7 +3,7 @@ services:
     build:
       context: ./Docker-db
       dockerfile: Dockerfile
-    image: social-media-db:1.0
+    image: kavyasri1208/social-media:db
     environment:
       MYSQL_DATABASE: socialdb
       MYSQL_USER: socialapp
@@ -25,7 +25,7 @@ services:
     build:
       context: .
       dockerfile: Docker-app/multistage/Dockerfile
-    image: social-media-app:1.0
+    image: kavyasri1208/social-media:javaapp
     ports:
       - "1111:8080"
     environment:
@@ -43,7 +43,7 @@ services:
 
 networks:
   mynetwork:
-    driver: bridge
+    driver: overlay
 
 volumes:
   dbdata:
